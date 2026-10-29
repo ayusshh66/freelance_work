@@ -1,0 +1,23 @@
+/* Paste this at the BOTTOM of app/globals.css.
+   This includes the product gallery styling in case you did not install the earlier gallery update. */
+.product-hero-photo{max-height:none;align-self:stretch}
+.product-gallery{width:100%;padding:0 0 20px}
+.product-gallery-main{width:100%;aspect-ratio:4/4.6;background:rgba(52,78,65,.08);overflow:hidden}
+.product-gallery-main img,.product-gallery-main video{width:100%;height:100%;object-fit:cover;display:block}
+.product-gallery-thumbs{display:flex;gap:10px;overflow-x:auto;padding:15px 16px 3px}
+.product-gallery-thumbs button{position:relative;flex:0 0 86px;height:104px;padding:0;background:var(--cream);border:2px solid transparent;overflow:hidden;opacity:.72}
+.product-gallery-thumbs button.active{border-color:var(--forest);opacity:1}
+.product-gallery-thumbs button img{width:100%;height:100%;object-fit:cover}
+.product-gallery-video-thumb{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;width:100%;height:100%;background:var(--forest);color:var(--cream);font-size:11px}
+@media(max-width:580px){.product-gallery-main{aspect-ratio:1/1.08}.product-gallery-thumbs button{flex-basis:68px;height:82px}}
+.product-sold-out{display:inline-block;margin-top:8px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#8a4236}
+/* Choose-pack selectors (one product, multiple pack prices). */
+.pack-selector{margin:22px 0 25px}
+.pack-heading{font-size:12px;font-weight:600;margin:0 0 12px}
+.pack-choices{display:flex;gap:10px;flex-wrap:wrap}
+.pack-choices button{display:flex;gap:7px;flex-direction:column;align-items:flex-start;min-width:135px;padding:13px 16px;background:transparent;color:var(--forest);border:1px solid var(--line);font-size:12px;text-align:left}
+.pack-choices button.selected{border-color:var(--forest);background:#E4EAD9}
+.pack-choices strong{font-weight:650}
+.pack-choices button:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+
+.product-card-media>a.quick-add{display:grid;place-items:center}
