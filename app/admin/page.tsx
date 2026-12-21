@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Admin previews must show original storage uploads directly. */
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ImagePlus, Plus, Save, Trash2, UploadCloud, X } from "lucide-react";
@@ -43,6 +44,7 @@ export default function AdminPage() {
   useEffect(() => {
     let active = true;
     if (checking) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset the access view immediately on sign-out.
     if (!user || !supabase) { setAllowed(false); setCheckingAdmin(false); return; }
     setCheckingAdmin(true);
     const db = supabase;
@@ -139,7 +141,7 @@ export default function AdminPage() {
 
   if (!supabase) return <section className="admin-shell"><h1>Admin panel</h1><p>Configure Supabase in .env.local first.</p></section>;
   if (checking || checkingAdmin) return <section className="admin-shell"><p>Checking administrator access...</p></section>;
-  if (!user) return <section className="admin-shell"><h1>Admin access</h1><p>Sign in with the client's designated admin account first.</p><Link className="button button-dark" href="/account">Sign in</Link></section>;
+  if (!user) return <section className="admin-shell"><h1>Admin access</h1><p>Sign in with the client&apos;s designated admin account first.</p><Link className="button button-dark" href="/account">Sign in</Link></section>;
   if (!allowed) return <section className="admin-shell"><h1>Access restricted</h1><p>This account does not have product-management access. Add the correct account using <code>supabase/GRANT_ADMIN_AFTER_SIGNUP.sql</code> in Supabase SQL Editor.</p><Link href="/shop" className="text-link">Back to shop</Link></section>;
   return <section className="admin-shell">
     <div className="admin-heading"><div><p className="eyebrow muted">HOUSE OF JANKIBALLABH</p><h1>Product studio.</h1><p>Signed in as {user.email}. Changes to published listings appear in the shop.</p></div><Link href="/shop" className="text-link"><ArrowLeft size={16}/> View shop</Link></div>

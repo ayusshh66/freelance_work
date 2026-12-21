@@ -1,235 +1,218 @@
 "use client";
-
+// House of JankiBallabh adaptation of Kedhareswer's 21st.dev atelier template.
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Sparkle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useProducts } from "@/components/Providers";
-import { ProductCard } from "@/components/ProductCard";
-import { ProductPhoto } from "@/components/ProductPhoto";
-import { CircularRevealHeading } from "@/components/ui/circular-reveal-heading";
-import { ImageTrail } from "@/components/ui/image-trail";
-import { MorphText } from "@/components/ui/morph-text";
+import { ProductGrid } from "@/components/ProductCard";
+import { CandleImage } from "@/components/ProductPhoto";
+import {
+  Brocade,
+  Damask,
+  Emblem,
+  Filigree,
+  Flourish,
+  Mandala,
+  Paisley,
+  Rosette,
+  Seal,
+} from "@/components/atelier/Ornaments";
+import { useAtelierMotion, useEditorialMotion } from "@/components/atelier/useAtelierMotion";
+import DarwazaPreloader from "@/components/atelier/DarwazaPreloader";
+import { CandleEdit } from "@/components/atelier/CandleEdit";
+import { GlowStudy } from "@/components/atelier/GlowStudy";
 
-/**
- * House of JankiBallabh — the original editorial homepage.
- * Products come from Supabase through useProducts().
- * There is no shop search, filter, or category UI on this page.
- * Image Trail occupies #jb-home-animation-slot using only published product images.
- */
+const seed = 7;
+const h = {
+  kicker: "The art of slow living",
+  title: ["Light a little", "magic."],
+  sub: "Thoughtfully crafted candles for quiet rituals, meaningful gifts and moments worth remembering.",
+  cta: "Explore the collection",
+  seal: "HOUSE OF JANKIBALLABH · CANDLES · ",
+  photoKicker: "The house collection",
+  photoTitle: "Moments of warmth",
+  photoCta: "Discover our candles",
+};
+const s = {
+  lead: "The house",
+  title: "Favourites",
+  blurb: "A few candles we love, for your own table or someone else’s.",
+};
+const her = {
+  kicker: "House of JankiBallabh",
+  title: "Every flame tells a story.",
+  body: [
+    "We believe the smallest rituals often become our most treasured ones. Lighting a candle as the sun goes down. Setting the table for two. Taking a quiet minute for yourself.",
+    "At House of JankiBallabh, we bring those moments together in a collection of beautiful fragrances and thoughtful details, made to keep close or give to someone you love.",
+  ],
+};
+
 export default function HomePage() {
-  const { products, loading, error } = useProducts();
-
-  // Show up to four EXISTING published products — never invented demo items.
-  const favourites = [
-    ...products.filter((product) => product.featured),
-    ...products.filter((product) => !product.featured),
-  ].slice(0, 4);
-
-  const giftingProduct =
-    products.find((product) => product.slug === "peaches-and-promises") ??
-    products[products.length - 1];
-
-  // Only product images published by your admin in Supabase.
-  // No generic / stock images or fabricated products.
-  const trailImages = products
-    .filter((product) => Boolean(product.image))
-    .map((product) => ({ src: product.image, alt: product.name }));
-
-  // The four hover photos are existing House of JankiBallabh candles.
-  // Read live image paths so admin-uploaded photos are reflected automatically.
-  const circleItems = [
-    {
-      text: "CANDLES",
-      image: products.find((product) => product.slug === "golden-petals")?.image ?? "/products/golden-petals/cover.webp",
-    },
-    {
-      text: "FRAGRANCE",
-      image: products.find((product) => product.slug === "velvet-letters")?.image ?? "/products/velvet-letters/cover.webp",
-    },
-    {
-      text: "WARMTH",
-      image: products.find((product) => product.slug === "echoes-of-sun")?.image ?? "/products/echoes-of-sun/cover.webp",
-    },
-    {
-      text: "GIFTING",
-      image: products.find((product) => product.slug === "sacred-earth")?.image ?? "/products/sacred-earth/cover.webp",
-    },
-  ];
-
+  const { products, loading, error, refreshProducts } = useProducts();
+  const favourites = [...products.filter((p) => p.featured), ...products.filter((p) => !p.featured)].slice(0, 4);
+  const hero = products.find((p) => p.slug === "golden-petals") ?? favourites[0];
+  // The overhead photograph is composed for a portrait window. Prefer
+  // the current cover whenever the original product media is replaced.
+  const heroImage =
+    hero?.image === "/products/golden-petals/cover.webp" ? hero.images?.[0] || hero.image : hero?.image;
+  const { root, panelRef, winImg, winSvg, winOuter, winInner, hold, release } = useAtelierMotion();
   return (
-    <>
-      {/* 1 — DARK GREEN EDITORIAL HERO */}
-      <section className="hero" aria-labelledby="jb-hero-heading">
-        <div className="hero-copy">
-          <p className="eyebrow hero-overline">
-            <Sparkle size={15} aria-hidden="true" />
-            ART OF SLOW LIVING
-          </p>
-
-          <h1 id="jb-hero-heading">
-            Light a little
-            <br />
-            <em>magic.</em>
-          </h1>
-
-          <p className="hero-subtitle">
-            Handcrafted candles to fill the little moments with warmth,
-            wonder and a touch of everyday beauty.
-          </p>
-
-          <Link href="/shop" className="button button-cream">
-            Explore our candles <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-
-          <div className="hero-serial">
-            EST. WITH LOVE <span>✳</span> HOUSE OF JB
-          </div>
-        </div>
-
-        <div className="hero-visual">
-          {/* Vengeance UI image trail: only your published product images. */}
-          <ImageTrail
-            id="jb-home-animation-slot"
-            className="hero-image jb-trail-hero"
-            images={trailImages}
-            threshold={74}
-            minDelay={45}
-            duration={1100}
-            maxItems={9}
-            rotationRange={34}
-            imageClassName="jb-trail-photo"
-          >
-            <div className="jb-trail-message">
-              <span className="eyebrow">CURIOUS?</span>
-              <h2>Move to reveal <em>the glow.</em></h2>
-              <p>{loading ? "Loading the collection..." : "Hover to discover our candles."}</p>
+    <div ref={root} className="jb-home">
+      <DarwazaPreloader hold={hold} release={release} />
+      <section className="mat-hero" aria-label="House of JankiBallabh candles">
+        <div className="mat-panel mat-panel-l">
+          <Damask className="mat-panel-damask" />
+          <Mandala seed={seed} className="mat-split-mandala is-l" />
+          <Filigree corner="tl" seed={seed} className="mat-hero-fil is-tl" />
+          <Filigree corner="bl" seed={seed + 2} className="mat-hero-fil is-bl" />
+          <div className="mat-hero-copy">
+            <p className="mat-kicker mat-rise">
+              <Rosette size={12} /> {h.kicker} <Rosette size={12} />
+            </p>
+            <h1 className="mat-hero-title" aria-label={h.title.join(" ")}>
+              {h.title.map((w, i) => (
+                <span key={i} className="mat-line" aria-hidden="true">
+                  <span className="mat-word">{w}</span>
+                </span>
+              ))}
+            </h1>
+            <Flourish className="mat-hero-flourish" />
+            <p className="mat-hero-sub mat-rise">{h.sub}</p>
+            <div className="mat-hero-actions mat-rise">
+              <Link href="/shop" className="mat-btn mat-btn-line">
+                <Rosette size={16} /> {h.cta}
+              </Link>
             </div>
-          </ImageTrail>
-          <div className="hero-stamp" aria-hidden="true">
-            <Image src="/brand-logo.png" alt="" width={130} height={130} />
           </div>
-          <p className="hero-photo-caption">A little light goes a long way. / 01</p>
         </div>
+        <div className="mat-panel mat-panel-r" ref={panelRef}>
+          <Damask className="mat-panel-damask" />
+          <Mandala seed={seed} className="mat-split-mandala is-r" />
+          <Filigree corner="tr" seed={seed + 4} className="mat-hero-fil is-tr" />
+          <Filigree corner="br" seed={seed + 6} className="mat-hero-fil is-br" />
+          <div ref={winImg} className="mat-win-img">
+            <div className="jb-arch-crop">
+              <CandleImage
+                src={heroImage || "/products/golden-petals/extra-1.webp"}
+                alt={hero?.name || "House of JankiBallabh candles"}
+                sizes="(max-width: 900px) 100vw, 50vw"
+                priority
+              />
+            </div>
+          </div>
+          <div className="mat-win-shade" aria-hidden="true" />
+          <svg ref={winSvg} className="mat-win-lines" aria-hidden="true" preserveAspectRatio="none">
+            <path
+              ref={winOuter}
+              className="mat-win-line mat-dr"
+              pathLength={1}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <path
+              ref={winInner}
+              className="mat-win-line mat-dr"
+              pathLength={1}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.9"
+            />
+          </svg>
+          <Seal text={h.seal} className="mat-hero-seal" />
+          <div className="mat-photo-label">
+            <p className="mat-kicker mat-rise">
+              <Rosette size={12} /> {h.photoKicker} <Rosette size={12} />
+            </p>
+            <h2 className="mat-photo-title mat-rise">{h.photoTitle}</h2>
+            <Link href="/#favourites" className="mat-btn mat-btn-ghost mat-rise">
+              {h.photoCta} <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+        <div className="mat-hero-frame" aria-hidden="true">
+          <i className="is-t" />
+          <i className="is-b" />
+          <i className="is-l" />
+          <i className="is-r" />
+        </div>
+        <Brocade className="mat-hero-split" vertical />
+        <Brocade className="mat-hero-sill" />
       </section>
-
-      {/* 2 — MOVING SAGE TEXT STRIP */}
-      <div className="marquee" aria-hidden="true">
-        <div>
-          SMALL RITUALS, BIG FEELINGS ✳ MADE WITH CARE ✳ LIGHT YOUR SPACE ✳
-          SMALL RITUALS, BIG FEELINGS ✳ MADE WITH CARE ✳ LIGHT YOUR SPACE ✳
-          SMALL RITUALS, BIG FEELINGS ✳ MADE WITH CARE ✳ LIGHT YOUR SPACE ✳
+      <section id="favourites" className="mat-sellers" aria-labelledby="mat-sellers-title">
+        <div className="mat-twin">
+          <p className="mat-twin-l">{s.lead}</p>
+          <div className="mat-twin-mid" aria-hidden="true">
+            <Flourish className="mat-twin-flourish" seed={11} />
+            <Emblem size={64} />
+          </div>
+          <h2 id="mat-sellers-title" className="mat-twin-r">
+            {s.title}
+          </h2>
         </div>
-      </div>
-
-      {/* 3 — LARGE TYPOGRAPHIC INTRO */}
-      <section className="section section-intro">
-        <p className="eyebrow muted">WELCOME TO OUR WORLD</p>
-        <h2 className="jb-intro-static-heading">
-          Not just a candle.
-          <span className="sr-only"> A feeling, a memory, a moment.</span>
-        </h2>
-        <div className="jb-intro-morph-wrap" aria-hidden="true">
-          <MorphText
-            words={["A feeling.", "A memory.", "A moment."]}
-            interval={5000}
-            fontSize="clamp(2.4rem, 6.6vw, 6.3rem)"
-            fontFamily='var(--display, "Cormorant Garamond", Georgia, serif)'
-            className="jb-intro-morph"
-          />
-        </div>
-        <Link href="/shop" className="text-link">
-          Discover the collection <ArrowUpRight size={19} aria-hidden="true" />
+        <p className="mat-lede">{s.blurb}</p>
+        {loading ? (
+          <p className="jb-status" role="status">
+            Loading candles…
+          </p>
+        ) : error ? (
+          <div className="jb-status" role="alert">
+            We couldn’t load the collection.{" "}
+            <button className="text-link" onClick={refreshProducts}>
+              Try again
+            </button>
+          </div>
+        ) : favourites.length ? (
+          <ProductGrid products={favourites} />
+        ) : (
+          <p className="jb-status">There are no published candles at the moment.</p>
+        )}
+        <Link href="/shop" className="mat-btn mat-btn-maroon">
+          All candles <ArrowRight size={16} />
         </Link>
       </section>
+      <Editorial />
+    </div>
+  );
+}
 
-      {/* 4 — FOUR REAL FEATURED PRODUCTS; SHOP CONTROLS STAY IN /shop */}
-      <section className="section featured-section" aria-labelledby="jb-favourites-heading">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow muted">CURATED FOR YOU</p>
-            <h2 id="jb-favourites-heading">
-              Our favourites<span className="heading-star">✳</span>
-            </h2>
-          </div>
-          <Link href="/shop" className="text-link">
-            Shop all candles <ArrowUpRight size={19} aria-hidden="true" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <p>Loading candles...</p>
-        ) : error ? (
-          <p role="alert">Could not load candles: {error}</p>
-        ) : favourites.length ? (
-          <div className="product-grid">
-            {favourites.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <p>Featured products will appear here after they are published.</p>
+function Editorial() {
+  const { editorial, decorate } = useEditorialMotion();
+  return (
+    <div ref={editorial}>
+      <CandleEdit decorate={decorate} />
+      {/* heritage */}
+      <section id="story" className="mat-heritage" aria-labelledby="mat-heritage-title">
+        <Damask className="mat-heritage-damask" />
+        {decorate && (
+          <>
+            <Filigree corner="tl" seed={seed + 50} className="mat-her-fil is-tl" />
+            <Filigree corner="tr" seed={seed + 51} className="mat-her-fil is-tr" />
+            <Filigree corner="bl" seed={seed + 52} className="mat-her-fil is-bl" />
+            <Filigree corner="br" seed={seed + 53} className="mat-her-fil is-br" />
+            <Paisley seed={seed} className="mat-paisley-l" />
+            <Paisley seed={seed + 1} className="mat-paisley-r" flip />
+          </>
         )}
-      </section>
-
-      {/* 5 — SAGE BRAND STORY */}
-      <section className="brand-story">
-        <div className="story-mark jb-story-mark">
-          <CircularRevealHeading
-            items={circleItems}
-            size="md"
-            className="jb-circular-reveal"
-            centerText={
-              <Image
-                src="/brand-logo.png"
-                alt="House of JankiBallabh emblem"
-                width={145}
-                height={145}
-                className="rounded-full"
-              />
-            }
-          />
-        </div>
-        <div className="story-content">
-          <p className="eyebrow">A STORY IN EVERY FLAME</p>
-          <h2>
-            Quiet luxury.
-            <br />
-            <em>Everyday warmth.</em>
-          </h2>
-          <p>
-            We believe the smallest rituals often become our most treasured
-            ones. Our collection celebrates thoughtful details, beautiful
-            fragrances and meaningful gifting.
+        <div className="mat-heritage-in">
+          <p className="mat-kicker mat-rise">
+            <Rosette size={12} /> {her.kicker} <Rosette size={12} />
           </p>
-          <Link href="/shop" className="button button-outline">
-            Find your favourite <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-
-      {/* 6 — GIFTING / CLOSING SECTION */}
-      <section className="section bottom-feature">
-        <div>
-          <p className="eyebrow muted">A LITTLE SOMETHING SPECIAL</p>
-          <h2>
-            Give the gift
-            <br />
-            <em>of glow.</em>
+          <h2 id="mat-heritage-title" className="mat-h2 mat-rise">
+            {her.title}
           </h2>
-          <p>
-            For birthdays, celebrations or simply because — discover candles
-            worth sharing.
-          </p>
-          <Link className="text-link" href="/shop">
-            Explore the collection <ArrowUpRight size={19} aria-hidden="true" />
+          <Flourish className="mat-heritage-flourish" seed={6} />
+          {her.body.map((para, i) => (
+            <p key={i} className="mat-heritage-p mat-rise">
+              {para}
+            </p>
+          ))}
+          <Link href="/shop" className="mat-btn mat-btn-maroon mat-rise">
+            Find your favourite <ArrowRight size={16} />
           </Link>
+          <Emblem size={72} className="mat-heritage-emblem" />
         </div>
-        {giftingProduct && (
-          <div className="bottom-feature-image">
-            <ProductPhoto product={giftingProduct} />
-          </div>
-        )}
       </section>
-    </>
+      <GlowStudy decorate={decorate} />
+    </div>
   );
 }

@@ -1,25 +1,73 @@
 "use client";
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import type { Product } from "@/lib/catalog";
-import { formatPrice } from "@/lib/catalog";
+import { Plus, ArrowRight } from "lucide-react";
+import { formatPrice, getVariant, type Product } from "@/lib/catalog";
+import { availability } from "@/lib/discovery";
 import { useCart } from "./Providers";
-import { ProductPhoto } from "./ProductPhoto";
+import { useBag } from "./Bag";
+import { ArchPhoto, Rosette } from "./atelier/Ornaments";
+import { useProductReveal } from "./atelier/useAtelierMotion";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductGrid({ products }: { products: Product[] }) {
+  const ref = useProductReveal(products.map((p) => p.id).join("|"));
+  return (
+    <div ref={ref} className="mat-products">
+      {products.map((p) => (
+        <ProductCard product={p} key={p.id} />
+      ))}
+    </div>
+  );
+}
+export function ProductCard({ product: p }: { product: Product }) {
   const { add } = useCart();
-  const isSoldOut = product.availability === "sold_out";
-  return <article className="product-card">
-    <div className="product-card-media">
-      <Link href={`/shop/${product.slug}`} aria-label={`View ${product.name}`}><ProductPhoto product={product} /></Link>
-      {product.variants.length > 1
-        ? <Link className="quick-add" href={`/shop/${product.slug}`} aria-label={`Choose a pack for ${product.name}`} title="Choose pack"><Plus size={19}/></Link>
-        : <button className="quick-add" disabled={isSoldOut} onClick={() => add(product.id, 1, product.variants[0].id)} aria-label={isSoldOut ? `${product.name} sold out` : `Add ${product.name} to cart`} title={isSoldOut ? "Sold out" : "Add to cart"}><Plus size={19}/></button>}
-    </div>
-    {isSoldOut && <span className="product-sold-out">Sold out</span>}
-    <div className="product-card-details">
-      <div><Link href={`/shop/${product.slug}`} className="product-name">{product.name}</Link><p className="eyebrow muted">{product.notes}</p></div>
-      <span className="price">{product.variants.length > 1 ? "From " : ""}{formatPrice(product.price)}</span>
-    </div>
-  </article>;
+  const openBag = useBag();
+  const href = "/shop/" + p.slug;
+  const multiple = p.variants.length > 1;
+  const sold = p.availability === "sold_out";
+  const pack = getVariant(p);
+  return (
+    <article className="mat-product">
+      <div className="mat-product-arch">
+        <Link href={href} aria-label={"View " + p.name}>
+          <ArchPhoto src={p.image} alt={p.name} />
+        </Link>
+        {sold ? (
+          <span className="mat-badge">Sold out</span>
+        ) : multiple ? (
+          <Link className="mat-quick" aria-label={"Choose a pack for " + p.name} href={href}>
+            <span className="mat-quick-long">Choose pack</span>
+            <span className="mat-quick-short">Packs</span>
+            <ArrowRight size={15} />
+          </Link>
+        ) : (
+          <button
+            className="mat-quick"
+            disabled={!pack}
+            aria-label={"Add " + p.name + " to bag"}
+            onClick={() => {
+              add(p.id, 1, pack.id);
+              openBag();
+            }}
+          >
+            <Plus size={15} />
+            <span className="mat-quick-long">Add to bag</span>
+            <span className="mat-quick-short">Add</span>
+          </button>
+        )}
+      </div>
+      <Rosette size={16} className="mat-product-rosette" />
+      <h3>
+        <Link href={href}>{p.name}</Link>
+      </h3>
+      {p.notes && <p className="mat-product-note">{p.notes}</p>}
+      <p className="mat-product-price">
+        {multiple ? "From " : ""}
+        {formatPrice(p.price)}
+      </p>
+      <p className="jb-pack">
+        {multiple ? p.variants.length + " options" : pack?.label}
+        <span>{availability[p.availability]}</span>
+      </p>
+    </article>
+  );
 }

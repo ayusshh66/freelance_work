@@ -45,18 +45,14 @@ const sizeConfig = {
 };
 
 function usePreloadImages(images: string[]) {
-  const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState("");
   // A stable dependency avoids repeatedly preloading images on every render.
   const imageKey = images.join("\u0001");
 
   useEffect(() => {
     let active = true;
     const urls = imageKey ? imageKey.split("\u0001") : [];
-    if (!urls.length) {
-      setLoaded(false);
-      return;
-    }
-    setLoaded(false);
+    if (!urls.length) return;
     Promise.all(
       urls.map(
         (url) =>
@@ -69,18 +65,18 @@ function usePreloadImages(images: string[]) {
       ),
     )
       .then(() => {
-        if (active) setLoaded(true);
+        if (active) setLoadedKey(imageKey);
       })
       .catch(() => {
         // Continue showing the logo if a linked product image isn't available.
-        if (active) setLoaded(false);
+        if (active) setLoadedKey("");
       });
     return () => {
       active = false;
     };
   }, [imageKey]);
 
-  return loaded;
+  return Boolean(imageKey) && loadedKey === imageKey;
 }
 
 function ImageOverlay({

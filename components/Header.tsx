@@ -1,41 +1,325 @@
 "use client";
-import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
+import { useState, useRef, useEffect, useLayoutEffect, type FormEvent } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Search, ShoppingBag, UserRound, Menu, X, ArrowUpRight } from "lucide-react";
+import { Search, UserRound, ShoppingBag, ChevronDown, ArrowUpRight, X } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { formatPrice } from "@/lib/catalog";
+import { categoriesFor, productMatches } from "@/lib/discovery";
+import { Brocade, Damask, Rosette } from "./atelier/Ornaments";
+import { useAuth, useProducts, useCart } from "./Providers";
+import { useBag } from "./Bag";
+import { useModal } from "./SmoothScroll";
 
-import { useCart, useProducts } from "./Providers";
+const announcements = [
+  "Thoughtfully crafted candles",
+  "Slow living · Thoughtful gifting",
+  "A little light goes a long way",
+  "Order on WhatsApp",
+];
+const marquee = Array.from({ length: 4 }, () => announcements).flat();
+const nav = [
+  ["Home", "/"],
+  ["Shop", "/shop"],
+  ["The Candle Edit", "/#collections"],
+  ["Our Story", "/#story"],
+  ["The Glow", "/#glow"],
+];
+
+function SearchPanel({ close }: { close: () => void }) {
+  const ref = useModal();
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const { products, loading, error } = useProducts();
+  const suggestions = products.filter((p) => productMatches(p, query)).slice(0, 5);
+  function search(e: FormEvent) {
+    e.preventDefault();
+    close();
+    router.push("/shop?q=" + encodeURIComponent(query.trim()));
+  }
+  return (
+    <dialog
+      ref={ref}
+      data-lenis-prevent=""
+      className="jb-search"
+      aria-label="Search the collection"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div>
+        <form className="search-form" role="search" onSubmit={search}>
+          <input
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search candles…"
+            aria-label="Search candles"
+          />
+          <button type="submit" aria-label="Submit search">
+            <Search />
+          </button>
+          <button type="button" aria-label="Close search" onClick={close}>
+            <X />
+          </button>
+        </form>
+        <div className="search-suggestions">
+          <p className="eyebrow muted">{query ? "Matching candles" : "Discover our candles"}</p>
+          {loading ? (
+            <p>Loading candles…</p>
+          ) : error ? (
+            <p>Couldn’t load the collection.</p>
+          ) : suggestions.length ? (
+            suggestions.map((p) => (
+              <Link key={p.id} href={"/shop/" + p.slug} onClick={close}>
+                {p.name}
+                <ArrowUpRight size={15} />
+              </Link>
+            ))
+          ) : (
+            <p>No candles found. Try another search.</p>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function BagButton({ mini = false }: { mini?: boolean }) {
+  const { count } = useCart();
+  const open = useBag();
+  return (
+    <button
+      type="button"
+      className={"mat-bag-btn " + (mini ? "mat-mini-bag" : "mat-icon-btn")}
+      aria-label={"Your bag, " + count + " items"}
+      onClick={open}
+    >
+      <ShoppingBag size={20} />
+      <span className={"mat-bag-badge" + (count ? " is-on" : "")} aria-hidden="true">
+        {count}
+      </span>
+    </button>
+  );
+}
 
 export function Header() {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const { count } = useCart();
+  const path = usePathname();
   const { products } = useProducts();
-  const router = useRouter();
-  const pathname = usePathname();
-  useEffect(() => { setSearchOpen(false); setMenuOpen(false); }, [pathname]);
-  const suggestions = products.filter((p) => `${p.name} ${p.category} ${p.notes}`.toLowerCase().includes(query.toLowerCase())).slice(0, 4);
-  function search(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setSearchOpen(false);
-    router.push(`/shop?q=${encodeURIComponent(query.trim())}`);
-  }
-  return <>
-    <header className="site-header">
-      <Link href="/" className="wordmark" aria-label="House of JankiBallabh home"><span className="wordmark-initial">JB</span><span>HOUSE OF<br/>JANKIBALLABH</span></Link>
-      <nav className={`main-nav ${menuOpen ? "main-nav-open" : ""}`} aria-label="Main navigation">
-        <Link href="/">Home</Link><Link href="/shop">Shop all</Link><Link href="/account">Account</Link>
-      </nav>
-      <div className="header-actions">
-        <button onClick={() => setSearchOpen((v) => !v)} aria-label="Search products" aria-expanded={searchOpen}><Search size={21}/><span className="header-text">Search</span></button>
-        <Link href="/account" aria-label="Account" className="header-account"><UserRound size={20}/></Link>
-        <Link href="/cart" aria-label={`Cart with ${count} items`}><ShoppingBag size={21}/><span className="cart-count">{count}</span></Link>
-        <button className="mobile-menu" onClick={() => setMenuOpen((v) => !v)} aria-label="Toggle menu">{menuOpen ? <X size={23}/> : <Menu size={23}/>}</button>
+  const { total } = useCart();
+  const { user } = useAuth();
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const navbar = useRef<HTMLElement>(null);
+  const categories = categoriesFor(products);
+  const quiet = path.startsWith("/auth") || path === "/account" || path === "/admin";
+  useEffect(() => {
+    if (!menu) return;
+    function outside(e: PointerEvent) {
+      if (!navbar.current?.contains(e.target as Node)) setMenu(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [menu]);
+  useLayoutEffect(() => {
+    const el = navbar.current?.parentElement;
+    if (!el) return;
+    const ctx = gsap.context(() => {
+      const bar = el.querySelector(".mat-progress i") as HTMLElement | null;
+      const navbar = el.querySelector(".mat-navbar") as HTMLElement | null;
+      const band = el.querySelector(".mat-band") as HTMLElement | null;
+      // once the brand band has scrolled away, the nav picks up the wordmark and the bag
+      const stick = () => navbar?.classList.toggle("is-stuck", !!band && band.getBoundingClientRect().bottom <= 1);
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => {
+          if (bar) bar.style.transform = "scaleX(" + self.progress.toFixed(4) + ")";
+          stick();
+        },
+        onRefresh: stick,
+      });
+      if (quiet) return;
+      const mm = gsap.matchMedia(el);
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // header: the band prints, the wordmark gathers, the tabs drop in
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from(".mat-strip-in > *", { y: -12, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0)
+          .from(
+            ".mat-word-ch",
+            {
+              yPercent: 120,
+              rotateX: -80,
+              autoAlpha: 0,
+              duration: 1.2,
+              stagger: 0.035,
+              transformOrigin: "50% 100%",
+            },
+            0.1,
+          )
+          .from(".mat-band-side", { autoAlpha: 0, y: 10, duration: 1, stagger: 0.1 }, 0.3)
+          .fromTo(
+            ".mat-navbar .mat-brocade",
+            { scaleX: 0 },
+            { scaleX: 1, duration: 1.4, ease: "expo.inOut", transformOrigin: "50% 50%" },
+            0.1,
+          )
+          .from(".mat-tab", { y: -16, autoAlpha: 0, duration: 0.8, stagger: 0.05 }, 0.45);
+      });
+    }, el);
+    return () => ctx.revert();
+  }, [quiet]);
+  return (
+    <>
+      <a className="jb-skip" href="#content">
+        Skip to content
+      </a>
+      <div className="mat-strip" data-quiet={quiet}>
+        <div className="mat-strip-in">
+          <div className="mat-marquee" aria-hidden="true">
+            <div className="mat-marquee-track">
+              {marquee.map((line, i) => (
+                <span key={i}>
+                  <Rosette size={11} /> {line}
+                </span>
+              ))}
+            </div>
+          </div>
+          <p className="mat-sr">{announcements.join(". ")}</p>
+          <button className="mat-search" onClick={() => setSearch(true)}>
+            Search the collection <Search size={17} />
+          </button>
+        </div>
       </div>
-    </header>
-    {searchOpen && <div className="search-panel">
-      <form onSubmit={search} className="search-form"><Search size={25}/><input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the collection..." aria-label="Search candles"/><button className="text-link" type="submit">Search <ArrowUpRight size={18}/></button><button type="button" onClick={() => setSearchOpen(false)} aria-label="Close search"><X size={22}/></button></form>
-      <div className="search-suggestions"><p className="eyebrow muted">{query ? "MATCHING CANDLES" : "DISCOVER OUR CANDLES"}</p>{suggestions.length ? suggestions.map((p) => <Link key={p.id} href={`/shop/${p.slug}`} onClick={() => setSearchOpen(false)}>{p.name} <ArrowUpRight size={15}/></Link>) : <p>No candles found. Try another search.</p>}</div>
-    </div>}
-  </>;
+      <div className="mat-band">
+        <Damask className="mat-band-damask" />
+        <div className="mat-band-in">
+          <div className="mat-band-side is-left">
+            <Image src="/brand-logo.png" alt="" width={54} height={54} />
+            <span>
+              Candle Atelier<small>Slow living, thoughtful gifting</small>
+            </span>
+          </div>
+          <Link className="mat-wordmark" href="/" aria-label="House of JankiBallabh home">
+            <small>House of</small>
+            <span>
+              {"JANKIBALLABH".split("").map((ch, i) => (
+                <span key={i} className="mat-word-ch">
+                  {ch}
+                </span>
+              ))}
+            </span>
+          </Link>
+          <div className="mat-band-side is-right">
+            <button className="mat-icon-btn mat-only-narrow" aria-label="Search" onClick={() => setSearch(true)}>
+              <Search size={19} />
+            </button>
+            <Link href="/account" className="mat-icon-btn" aria-label={user ? "Your account" : "Sign in"}>
+              <UserRound size={20} />
+            </Link>
+            <BagButton />
+            <Link href="/cart" className="mat-band-total mat-only-wide">
+              {formatPrice(total)}
+            </Link>
+          </div>
+        </div>
+      </div>
+      <header
+        ref={navbar}
+        className="mat-navbar"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setMenu(false);
+            navbar.current?.querySelector<HTMLButtonElement>(".mat-burger")?.focus();
+          }
+        }}
+      >
+        <Brocade className="mat-navbar-edge" />
+        <div className="mat-navbar-in">
+          <Link href="/" className="mat-mini-mark" onClick={() => setMenu(false)}>
+            <Rosette size={19} /> JB
+          </Link>
+          <button
+            className="mat-burger"
+            aria-label="Menu"
+            aria-expanded={menu}
+            aria-controls="main-nav"
+            onClick={() => setMenu((v) => !v)}
+          >
+            <span className="mat-burger-lines" aria-hidden="true">
+              <i />
+              <i />
+            </span>
+            Menu
+          </button>
+          <nav
+            id="main-nav"
+            className={"mat-nav" + (menu ? " is-open" : "")}
+            data-lenis-prevent=""
+            aria-label="Primary"
+          >
+            {nav.map(([title, href]) => {
+              const shop = href === "/shop" && categories.length > 0;
+              return (
+                <div className="mat-tab" key={href}>
+                  <Link
+                    href={href}
+                    onClick={() => setMenu(false)}
+                    aria-current={path === href ? "page" : undefined}
+                  >
+                    {title}
+                    {shop && <ChevronDown size={13} />}
+                  </Link>
+                  {shop && (
+                    <div className="mat-sub">
+                      <Rosette size={16} className="mat-sub-rosette" />
+                      {categories.map((c) => (
+                        <Link
+                          key={c}
+                          href={"/shop?category=" + encodeURIComponent(c)}
+                          onClick={() => setMenu(false)}
+                        >
+                          {c}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <div className="mat-tab mat-only-narrow">
+              <Link href="/account" onClick={() => setMenu(false)}>
+                My account
+              </Link>
+            </div>
+          </nav>
+          <button
+            className="jb-mini-search"
+            aria-label="Search"
+            onClick={() => {
+              setMenu(false);
+              setSearch(true);
+            }}
+          >
+            <Search size={18} />
+          </button>
+          <BagButton mini />
+        </div>
+        <Brocade className="mat-navbar-edge" />
+        <div className="mat-progress" aria-hidden="true">
+          <i />
+        </div>
+      </header>
+      {search && <SearchPanel close={() => setSearch(false)} />}
+    </>
+  );
 }

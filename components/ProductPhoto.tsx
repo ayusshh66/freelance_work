@@ -1,13 +1,35 @@
 "use client";
+import Image from "next/image";
 import { useState } from "react";
 import type { Product } from "@/lib/catalog";
 
-export function ProductPhoto({ product, className = "" }: { product: Product; className?: string }) {
-  const [failed, setFailed] = useState(false);
+type PhotoProps = { src: string; alt: string; className?: string; sizes: string; priority?: boolean };
+export function CandleImage({ src, alt, sizes, className, priority }: PhotoProps) {
+  const [failed, setFailed] = useState("");
+  if (!src || failed === src)
+    return (
+      <span className="jb-photo-fallback" role="img" aria-label={alt + " – image unavailable"}>
+        JB
+      </span>
+    );
   return (
-    <div className={`product-photo ${className}`} style={{ background: product.shade }}>
-      {!failed && <img src={product.image} alt={product.name} loading="lazy" onError={() => setFailed(true)} />}
-      {failed && <div className="candle-art" aria-hidden="true"><i className="flame" /><i className="wick" /><i className="vessel" /><span>JB</span></div>}
+    <Image
+      fill
+      className={className}
+      alt={alt}
+      src={src}
+      sizes={sizes}
+      priority={priority}
+      unoptimized={!src.startsWith("/")}
+      onError={() => setFailed(src)}
+    />
+  );
+}
+
+export function ProductPhoto({ product }: { product: Product }) {
+  return (
+    <div className="product-photo" style={{ background: product.shade }}>
+      <CandleImage src={product.image} alt={product.name} sizes="130px" />
     </div>
   );
 }

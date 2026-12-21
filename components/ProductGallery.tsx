@@ -1,4 +1,5 @@
 "use client";
+import { CandleImage } from "./ProductPhoto";
 
 import { useState } from "react";
 import { Play } from "lucide-react";
@@ -20,7 +21,9 @@ export function ProductGallery({ product }: { product: Product }) {
   return (
     <div className="product-gallery" style={{ backgroundColor: product.shade }}>
       <div className="product-gallery-main">
-        {chosen.type === "video" ? (
+        {!chosen ? (
+          <span className="jb-photo-fallback">JB</span>
+        ) : chosen.type === "video" ? (
           <video
             key={chosen.src}
             src={chosen.src}
@@ -33,11 +36,12 @@ export function ProductGallery({ product }: { product: Product }) {
             Your browser does not support video playback.
           </video>
         ) : (
-          <img
+          <CandleImage
             key={chosen.src}
             src={chosen.src}
             alt={`${product.name} — photo ${active + 1}`}
-            loading={active === 0 ? "eager" : "lazy"}
+            sizes="(max-width: 850px) 100vw, 50vw"
+            priority={active === 0}
           />
         )}
       </div>
@@ -53,9 +57,11 @@ export function ProductGallery({ product }: { product: Product }) {
               aria-pressed={active === index}
             >
               {item.type === "video" ? (
-                <span className="product-gallery-video-thumb"><Play size={22} fill="currentColor"/> Video</span>
+                <span className="product-gallery-video-thumb">
+                  <Play size={22} fill="currentColor" /> Video
+                </span>
               ) : (
-                <img src={item.src} alt="" loading="lazy" />
+                <CandleImage src={item.src} alt="" sizes="86px" />
               )}
             </button>
           ))}

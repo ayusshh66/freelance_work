@@ -35,6 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Load the external catalogue on mount, including unconfigured clients.
   useEffect(() => { void refreshProducts(); }, [refreshProducts]);
   useEffect(() => {
     const onFocus = () => { void refreshProducts(); };
@@ -58,6 +59,7 @@ export function Providers({ children }: { children: ReactNode }) {
           if (found) found.quantity = Math.min(20, found.quantity + item.quantity);
           else clean.push({ id: item.id, variantId: variant.id, quantity: Math.min(20, item.quantity) });
         }
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore localStorage only after validating against the published catalogue.
         setLines(clean);
       }
     } catch { /* Ignore invalid cart contents. */ }
@@ -66,6 +68,7 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => { if (hydrated) localStorage.setItem("jb-cart", JSON.stringify(lines)); }, [lines, hydrated]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Resolve the external auth check immediately when no client exists.
     if (!supabase) { setChecking(false); return; }
     let active = true;
     const auth = supabase;

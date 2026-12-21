@@ -23,6 +23,7 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("type") === "recovery") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Capture the one-time token before removing it from the browser URL.
       setTokenHash(params.get("token_hash") || "");
     }
     setLoaded(true);
@@ -66,10 +67,10 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main style={{ background: "#F7F3E8", minHeight: "75vh", display: "grid", placeItems: "center", padding: "48px 20px", color: "#344E41" }}>
-      <section style={{ width: "min(100%, 540px)", background: "#fffdf7", padding: "clamp(24px, 5vw, 56px)", border: "1px solid #dcded3" }}>
+    <div className="jb-verify">
+      <section>
         <p className="eyebrow">HOUSE OF JANKIBALLABH</p>
-        <h1 style={{ fontFamily: "Georgia, serif", fontSize: "clamp(2.1rem, 5vw, 3.2rem)", lineHeight: 1.1, margin: "16px 0 24px" }}>Reset password.</h1>
+        <h1>Reset password.</h1>
         {loaded && !!tokenHash && !verified && !done && (
           <><p>Click below to securely verify your password reset link.</p><button type="button" className="button button-dark" disabled={busy || !supabase} onClick={verifyResetLink} style={{ marginTop: 20 }}>{busy ? "Verifying..." : "Continue to reset password"}</button></>
         )}
@@ -77,7 +78,7 @@ export default function ResetPasswordPage() {
           <form onSubmit={sendResetLink} className="form-stack">
             <p>Enter the email address used for your account.</p>
             <label>Email address<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-            {turnstileSiteKey && <Turnstile key={captchaKey} siteKey={turnstileSiteKey} onSuccess={setCaptchaToken} onExpire={() => setCaptchaToken("")} onError={() => setCaptchaToken("")} />}
+            {turnstileSiteKey && <Turnstile options={{size:"flexible"}} key={captchaKey} siteKey={turnstileSiteKey} onSuccess={setCaptchaToken} onExpire={() => setCaptchaToken("")} onError={() => setCaptchaToken("")} />}
             <button className="button button-dark" type="submit" disabled={busy || !supabase || Boolean(turnstileSiteKey && !captchaToken)}>{busy ? "Sending..." : "Send reset link"}</button>
           </form>
         )}
@@ -92,6 +93,6 @@ export default function ResetPasswordPage() {
         {message && <p role="status" style={{ color: "#286243", marginTop: 16 }}>{message}</p>}
         <p style={{ marginTop: 24 }}><Link href="/account" style={{ textDecoration: "underline" }}>Back to sign in</Link></p>
       </section>
-    </main>
+    </div>
   );
 }
