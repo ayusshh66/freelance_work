@@ -40,9 +40,9 @@
   top: max(16px, env(safe-area-inset-top));
   padding: 0 18px;
   min-height: 44px;
-  border: 1px solid #d3b073;
-  color: #fff3db;
-  background: #38171e;
+  border: 1px solid var(--jb-gold);
+  color: var(--jb-ivory);
+  background: var(--jb-emerald);
   font: 500 11px var(--label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -158,8 +158,8 @@
     to bottom,
     rgba(255, 255, 255, 0),
     rgba(255, 255, 255, 0.55) 38%,
-    rgba(70, 10, 40, 0.22) 62%,
-    rgba(70, 10, 40, 0)
+    rgba(9, 30, 22, 0.22) 62%,
+    rgba(9, 30, 22, 0)
   );
   mix-blend-mode: soft-light;
 }
@@ -179,9 +179,9 @@
   background: radial-gradient(
     ellipse 36% 54% at 50% 54%,
     rgba(255, 246, 228, 0.8),
-    rgba(255, 192, 100, 0.5) 45%,
-    rgba(255, 161, 60, 0.16) 75%,
-    rgba(255, 214, 196, 0)
+    rgba(240, 205, 133, 0.5) 45%,
+    rgba(212, 170, 83, 0.16) 75%,
+    rgba(248, 226, 176, 0)
   );
 }
 .dwz-leaf {
@@ -207,10 +207,10 @@
   pointer-events: none;
 }
 .dwz-leaf-l .dwz-shade {
-  background: linear-gradient(to right, rgba(60, 14, 34, 0.05), rgba(60, 14, 34, 0.62));
+  background: linear-gradient(to right, rgba(9, 30, 22, 0.05), rgba(9, 30, 22, 0.62));
 }
 .dwz-leaf-r .dwz-shade {
-  background: linear-gradient(to left, rgba(60, 14, 34, 0.05), rgba(60, 14, 34, 0.62));
+  background: linear-gradient(to left, rgba(9, 30, 22, 0.05), rgba(9, 30, 22, 0.62));
 }
 .dwz-dring {
   position: absolute;
@@ -260,8 +260,8 @@
   letter-spacing: 0.01em;
   color: var(--dwz-ink);
   text-shadow:
-    0 2px 3px rgba(70, 8, 32, 0.34),
-    0 0 1px rgba(70, 8, 32, 0.25);
+    0 2px 3px rgba(9, 30, 22, 0.34),
+    0 0 1px rgba(9, 30, 22, 0.25);
   transform: translate(-50%, 18px);
   opacity: 0;
   filter: blur(6px);
@@ -329,7 +329,7 @@
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--dwz-ink);
-  text-shadow: 0 1px 2px rgba(60, 6, 30, 0.4);
+  text-shadow: 0 1px 2px rgba(9, 30, 22, 0.4);
   pointer-events: none;
   white-space: nowrap;
 }
@@ -463,20 +463,20 @@
   height: 120px;
   border-radius: 50%;
   box-shadow:
-    0 0 0 2px #d6ad67,
-    0 0 0 6px #51212a,
-    0 0 0 7px #c6a36b;
+    0 0 0 2px #D7BC83,
+    0 0 0 6px var(--jb-forest),
+    0 0 0 7px var(--jb-gold);
 }
 .dwz-cue {
   font-size: 12px;
   letter-spacing: 0.16em;
   bottom: 6%;
-  text-shadow: 0 2px 6px #180606;
+  text-shadow: 0 2px 6px #081F16;
 }
 .dwz-cue-in span:first-child {
-  background: #39151dd9;
+  background: #1C352BD9;
   padding: 12px 14px;
-  border: 1px solid #dcb375;
+  border: 1px solid #DCC390;
 }
 .dwz-tl {
   font: 500 12px var(--caps);

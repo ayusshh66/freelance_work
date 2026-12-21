@@ -47,7 +47,7 @@ html:has(dialog[open]) {
   color: var(--gold-hi);
 }
 .mat-band {
-  background: linear-gradient(170deg, #f1debe, var(--cream) 47%, #eddbbf);
+  background: linear-gradient(170deg, #EADDBF, var(--cream) 47%, #E9DBBB);
 }
 .mat-band-damask {
   opacity: 0.18;
@@ -177,7 +177,7 @@ html:has(dialog[open]) {
 }
 .jb-search::backdrop,
 .mat-drawer::backdrop {
-  background: #1e0d0abd;
+  background: #0F261DBD;
 }
 .mat-drawer {
   position: fixed;
@@ -301,7 +301,7 @@ html:has(dialog[open]) {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 43%, #fcba5a0d 20%, #59260c45 51%, #3c090561 70%);
+  background: radial-gradient(ellipse at 50% 43%, #fcba5a0d 20%, #243D3145 51%, #0D211A61 70%);
   pointer-events: none;
   animation: jb-breathe 5s ease-in-out alternate infinite;
 }
@@ -338,7 +338,7 @@ html:has(dialog[open]) {
   padding: 10px 18px;
 }
 .mat-btn-ghost {
-  background: #242c20b3;
+  background: #162E24B3;
 }
 .mat-hero-actions {
   max-width: 100%;
@@ -454,7 +454,7 @@ html:has(dialog[open]) {
   border-radius: 2px;
   opacity: 1;
   transform: translate(-50%, 0);
-  box-shadow: 0 5px 20px #31140538;
+  box-shadow: 0 5px 20px #172F2438;
 }
 .mat-quick:hover,
 .mat-quick:focus-visible {
@@ -506,7 +506,7 @@ html:has(dialog[open]) {
   text-wrap: balance;
 }
 .mat-plate.is-plum {
-  --deep: #343d2c;
+  --deep: var(--jb-emerald);
 }
 .mat-hl .mat-btn,
 .mat-plate:is(.is-plum, .is-maroon) .mat-btn {
@@ -541,8 +541,8 @@ html:has(dialog[open]) {
 
 /* The brass rim, candle, reflected light and shadows respond to the selected scene. */
 .mat-studysec {
-  --room: #511e1b;
-  --depth: #2b0c12;
+  --room: var(--jb-forest);
+  --depth: #112C22;
   --shine: 0.82;
   --flame: 1;
   --shadow: 28px;
@@ -553,16 +553,16 @@ html:has(dialog[open]) {
     color 1s;
 }
 .mat-studysec[data-mood="0"] {
-  --room: #f1dfbd;
-  --depth: #bf8660;
+  --room: var(--jb-cream);
+  --depth: #A9A983;
   --shine: 0.44;
   --flame: 0.72;
   --shadow: 12px;
   color: var(--maroon);
 }
 .mat-studysec[data-mood="2"] {
-  --room: #171925;
-  --depth: #090712;
+  --room: #10281F;
+  --depth: #061710;
   --shine: 1;
   --flame: 1.23;
   --shadow: 46px;
@@ -571,7 +571,7 @@ html:has(dialog[open]) {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 54% 82% at 72% 45%, #ed99472b, transparent);
+  background: radial-gradient(ellipse 54% 82% at 72% 45%, #EAC2732B, transparent);
   pointer-events: none;
 }
 .mat-study-copy {
@@ -616,7 +616,7 @@ html:has(dialog[open]) {
   display: grid;
   place-items: center;
   background: var(--depth);
-  box-shadow: inset 0 0 40px #2b0a074d;
+  box-shadow: inset 0 0 40px #112B214D;
   transition: background-color 1s;
 }
 .mat-glow-mandala {
@@ -628,7 +628,7 @@ html:has(dialog[open]) {
 .jb-halo {
   position: absolute;
   inset: -12%;
-  background: radial-gradient(circle at 50% 42%, #fffbd9, #ffc153c7 9%, #eb711852 30%, transparent 55%);
+  background: radial-gradient(circle at 50% 42%, #fffbd9, #ffc153c7 9%, #D99F4052 30%, transparent 55%);
   opacity: var(--shine);
   transition: opacity 1s;
 }
@@ -640,14 +640,14 @@ html:has(dialog[open]) {
   border-radius: 50% / 12%;
   display: grid;
   place-items: center;
-  color: #693317;
+  color: #4D421E;
   font: 500 clamp(20px, 3cqw, 42px) var(--display);
   background:
-    linear-gradient(180deg, #ffda7e73, transparent 45%, #270d0266),
-    linear-gradient(90deg, #8d4623, #ffdd87 16%, #e5a154 37%, #aa582c 76%, #e19149 93%, #73341a);
+    linear-gradient(180deg, #ffda7e73, transparent 45%, #26250F66),
+    linear-gradient(90deg, #816B36, #ffdd87 16%, #D0B477 37%, #9E8146 76%, var(--jb-gold) 93%, #655528);
   box-shadow:
-    0 var(--shadow) 35px -15px #0b0505cc,
-    inset 0 0 0 2px #dc995c;
+    0 var(--shadow) 35px -15px #071611CC,
+    inset 0 0 0 2px #D3B679;
   transition: box-shadow 1s;
 }
 .jb-candle:before {
@@ -656,7 +656,7 @@ html:has(dialog[open]) {
   top: 0;
   width: 100%;
   height: 22%;
-  background: radial-gradient(ellipse, #fffdea, #ffe38e 52%, #edbe75 60%, #a94c17 69%);
+  background: radial-gradient(ellipse, #fffdea, #ffe38e 52%, #edbe75 60%, #947537 69%);
   border: 2px solid #ffdb92;
   border-radius: 50%;
   box-shadow: 0 -5px 40px #ffbf59;
@@ -667,7 +667,7 @@ html:has(dialog[open]) {
   top: -2%;
   width: 2.5%;
   height: 13%;
-  background: #542416;
+  background: var(--jb-charcoal);
   transform: rotate(-5deg);
 }
 .jb-fire {
@@ -683,12 +683,12 @@ html:has(dialog[open]) {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 90%, #ffeafe, transparent 13%),
-    linear-gradient(#ffb12c 10%, #fffbbe 42%, #fff 85%, #ff9100);
+    radial-gradient(ellipse at 50% 90%, #FFF5D7, transparent 13%),
+    linear-gradient(#ffb12c 10%, #fffbbe 42%, #fff 85%, #DC9F37);
   border-radius: 75% 25% 48% 52% / 78% 62% 38% 22%;
   box-shadow:
     0 0 12px #ffcb45,
-    0 0 32px 12px #f8912fba;
+    0 0 32px 12px #E0A945BA;
   animation: jb-flicker 2.4s ease-in-out infinite alternate;
   transform-origin: 50% 100%;
 }
@@ -1052,12 +1052,12 @@ html:has(dialog[open]) {
   padding: clamp(24px, 5vw, 60px);
 }
 .admin-shell {
-  --forest: #344e41;
-  --sage: #a3b18a;
-  --cream: #f7f3e8;
-  --ink: #273e34;
+  --forest: var(--jb-forest);
+  --sage: var(--jb-sage);
+  --cream: var(--jb-ivory);
+  --ink: var(--jb-charcoal);
   color: var(--ink);
-  --line: #344e4130;
+  --line: #29483B30;
 }
 .mat-drawer .cart-item {
   grid-template-columns: 76px minmax(0, 1fr) auto;

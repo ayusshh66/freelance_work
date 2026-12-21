@@ -47,7 +47,7 @@ export default function ConfirmEmailPage() {
         {loaded && !tokenHash && !message && <p>This link is missing a valid email verification token.</p>}
         {loaded && tokenHash && !message && <p>Click the button below to confirm your email address and activate your account.</p>}
         {error && <p role="alert" style={{ color: "#a13423", marginTop: 16 }}>{error}</p>}
-        {message && <p role="status" style={{ color: "#286243", marginTop: 16 }}>{message}</p>}
+        {message && <p role="status" style={{ color: "var(--jb-forest)", marginTop: 16 }}>{message}</p>}
         {tokenHash && !message && <button type="button" className="button button-dark" onClick={confirmEmail} disabled={busy || !supabase} style={{ marginTop: 20 }}>{busy ? "Verifying..." : "Confirm email address"}</button>}
         <p style={{ marginTop: 24 }}><Link href="/account" style={{ textDecoration: "underline" }}>Go to account</Link></p>
       </section>

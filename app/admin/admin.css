@@ -1,13 +1,13 @@
 .studio {
-  --pine: #293b32;
+  --pine: var(--jb-forest);
   --mist: #e6e6db;
-  --accent: #bf9c60;
+  --accent: var(--jb-gold);
   font:
     15px/1.45 Jost,
     Arial,
     sans-serif;
-  background: #f7f6f1;
-  color: #253128;
+  background: var(--jb-ivory);
+  color: var(--jb-charcoal);
   min-height: 100dvh;
   overflow-wrap: anywhere;
   color-scheme: light;
@@ -101,7 +101,7 @@
   border-color: var(--pine);
 }
 .studio button.primary:hover {
-  background: #405644;
+  background: var(--jb-emerald);
 }
 .studio.login {
   display: grid;
@@ -115,7 +115,7 @@
   flex-direction: column;
   justify-content: center;
   background:
-    linear-gradient(#1e342781, #15281dda),
+    linear-gradient(#29483B81, #10271EDA),
     url("/products/golden-petals/extra-1.webp") center/cover;
   color: white;
 }
@@ -128,7 +128,7 @@
   margin: 22px 0 0;
 }
 .studio.login aside p {
-  color: #efe3ca;
+  color: var(--jb-cream);
 }
 .studio.login form {
   margin: 36px auto;
@@ -154,7 +154,7 @@
   height: 100dvh;
   overflow: auto;
   background: var(--pine);
-  color: #f7f3e7;
+  color: var(--jb-ivory);
   padding: 18px 12px;
   gap: 15px;
   z-index: 10;
@@ -219,7 +219,7 @@
   border: 0;
 }
 .studio header button:last-child {
-  background: #efe6cf;
+  background: var(--jb-cream);
   border-radius: 50%;
 }
 .studio main {
@@ -301,7 +301,7 @@
 .studio .chart i {
   display: block;
   height: 8px;
-  background: #50694f;
+  background: var(--jb-forest);
   border-radius: 0 3px 3px 0;
 }
 .studio .chart i + i {
@@ -379,7 +379,7 @@
   width: 100%;
   height: 190px;
   object-fit: contain;
-  background: #f6f4ee;
+  background: var(--jb-ivory);
   margin-bottom: 15px;
 }
 .studio .thumb {

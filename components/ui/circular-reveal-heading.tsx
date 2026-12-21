@@ -125,12 +125,12 @@ export function CircularRevealHeading({
   return (
     <motion.div
       whileHover={{
-        boxShadow: "20px 20px 40px #8d9e83, -20px -20px 40px #F7F3E8",
+        boxShadow: "20px 20px 40px #92A08B, -20px -20px 40px #FAF7EF",
       }}
       whileTap={{ scale: 0.98 }}
       animate={{ y: [0, -8, 0] }}
       transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      className={`relative overflow-hidden rounded-full bg-[#F7F3E8] shadow-[16px_16px_32px_#8d9e83,-16px_-16px_32px_#F7F3E8] transition-all duration-500 ease-out ${config.container} ${className}`}
+      className={`relative overflow-hidden rounded-full bg-[#FAF7EF] shadow-[16px_16px_32px_#92A08B,-16px_-16px_32px_#FAF7EF] transition-all duration-500 ease-out ${config.container} ${className}`}
     >
       <AnimatePresence>
         {activeImage && imagesLoaded && (
@@ -139,15 +139,15 @@ export function CircularRevealHeading({
       </AnimatePresence>
 
       <motion.div
-        className="absolute inset-[2px] rounded-full bg-[#F7F3E8]"
+        className="absolute inset-[2px] rounded-full bg-[#FAF7EF]"
         style={{
-          boxShadow: "inset 6px 6px 12px #cbd4b9, inset -6px -6px 12px #ffffff",
+          boxShadow: "inset 6px 6px 12px #CCD5C3, inset -6px -6px 12px #ffffff",
         }}
       />
       <motion.div
-        className="absolute inset-[12px] rounded-full bg-[#F7F3E8]"
+        className="absolute inset-[12px] rounded-full bg-[#FAF7EF]"
         style={{
-          boxShadow: "inset 4px 4px 8px #cbd4b9, inset -4px -4px 8px #ffffff",
+          boxShadow: "inset 4px 4px 8px #CCD5C3, inset -4px -4px 8px #ffffff",
         }}
       />
 
@@ -159,9 +159,9 @@ export function CircularRevealHeading({
               exit={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.3 }}
-              className="relative z-10 rounded-3xl bg-[#F7F3E8] p-4"
+              className="relative z-10 rounded-3xl bg-[#FAF7EF] p-4"
               whileHover={{
-                boxShadow: "inset 3px 3px 6px #cbd4b9, inset -3px -3px 6px #ffffff",
+                boxShadow: "inset 3px 3px 6px #CCD5C3, inset -3px -3px 6px #ffffff",
               }}
             >
               {centerText}
@@ -179,8 +179,8 @@ export function CircularRevealHeading({
         <svg viewBox="0 0 400 400" className="h-full w-full" aria-label="House of JankiBallabh — candles, fragrance, warmth and gifting">
           <defs>
             <linearGradient id={fillId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#344E41" />
-              <stop offset="100%" stopColor="#A3B18A" />
+              <stop offset="0%" stopColor="#29483B" />
+              <stop offset="100%" stopColor="#A4B09A" />
             </linearGradient>
             <path
               id={pathId}

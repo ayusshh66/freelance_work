@@ -1,17 +1,17 @@
 /* Adapted from Kedhareswer's 21st.dev atelier template. */
 .mat-root {
-  --c-paper: #f5ebdd;
-  --c-ink: #291d18;
-  --c-maroon: #521f29;
-  --c-olive: #343d2c;
-  --c-gold: #c6a36b;
-  --c-sand: #ead7ba;
-  --c-rose: #d7b49e;
+  --c-paper: var(--jb-cream);
+  --c-ink: var(--jb-charcoal);
+  --c-maroon: var(--jb-forest);
+  --c-olive: var(--jb-emerald);
+  --c-gold: var(--jb-gold);
+  --c-sand: #E7D8B9;
+  --c-rose: #CCD5C3;
   --h: clamp(630px, calc(100svh - 186px), 1020px);
   --caps: Cinzel, Georgia, serif;
   --label: var(--sans);
   --forest: var(--maroon);
-  --sage: var(--gold);
+  --sage: var(--gold-hi);
 }
 .mat-root {
   --paper: var(--c-paper);
@@ -23,14 +23,14 @@
   --rose: var(--c-rose);
   --mat-maroon: var(--c-maroon);
   --mat-sand: var(--c-sand);
-  --deep: color-mix(in oklab, var(--c-maroon) 78%, #0c0406);
-  --copper: #875035;
-  --gold-hi: color-mix(in oklab, var(--c-gold) 50%, #fff3cf);
-  --gold-lo: color-mix(in oklab, var(--c-gold) 62%, #3b2306);
-  --cream: color-mix(in oklab, var(--c-paper) 72%, #ffffff);
+  --deep: color-mix(in oklab, var(--c-maroon) 78%, #091E16);
+  --copper: #645126;
+  --gold-hi: color-mix(in oklab, var(--c-gold) 32%, #FFF2CD);
+  --gold-lo: color-mix(in oklab, var(--c-gold) 90%, #8D753F);
+  --cream: var(--jb-ivory);
   --soft: color-mix(in oklab, var(--ink) 70%, var(--paper));
   --line: color-mix(in oklab, var(--gold) 55%, transparent);
-  --on-dark: color-mix(in oklab, var(--c-paper) 94%, #ffffff);
+  --on-dark: var(--jb-ivory);
   --gilt: linear-gradient(
     100deg,
     var(--gold-lo) 0%,
@@ -74,7 +74,7 @@
   z-index: 0;
   pointer-events: none;
   opacity: 0.55;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .39 0 0 0 0 .29 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 .mat-mandala {
   display: block;
@@ -213,15 +213,15 @@
 }
 .mat-btn-line:hover {
   background: var(--gold);
-  color: #2a1308;
+  color: #10251C;
 }
 .mat-btn-line:hover .mat-rosette {
-  color: #2a1308;
+  color: #10251C;
 }
 .mat-btn-gold {
   background: var(--gilt);
   background-size: 200% 100%;
-  color: #2a1308;
+  color: #10251C;
   border-color: var(--gold);
   transition:
     background-position 0.6s,
@@ -240,7 +240,7 @@
 }
 .mat-btn-ghost:hover {
   background: var(--gold);
-  color: #2a1308;
+  color: #10251C;
   border-color: var(--gold);
 }
 .mat-btn-maroon {
@@ -261,7 +261,7 @@
 }
 .mat-btn-copper:hover {
   background: var(--gold);
-  color: #2a1308;
+  color: #10251C;
   border-color: var(--gold);
 }
 .mat-btn-sm {
@@ -278,7 +278,7 @@
   position: relative;
   z-index: 32;
   background: var(--deep);
-  color: var(--gold);
+  color: var(--gold-hi);
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 30%, transparent);
 }
 .mat-strip-in {
@@ -1069,7 +1069,7 @@
   border-radius: 999px;
   background: var(--gilt);
   background-size: 200% 100%;
-  color: #2a1308;
+  color: #10251C;
   font: 500 10.5px/1 var(--caps);
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1702,7 +1702,7 @@
   font: 500 11px/1.4 var(--caps);
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-hi);
 }
 .mat-footer-flourish {
   width: min(280px, 70%);
@@ -1726,7 +1726,7 @@
   font: 500 11px/1 var(--caps);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-hi);
   margin-bottom: 16px;
 }
 .mat-footer-cols a {
@@ -1770,7 +1770,7 @@
 .mat-drawer-head p span {
   font: 500 12px/1 var(--caps);
   letter-spacing: 0.1em;
-  color: var(--gold);
+  color: var(--copper);
   margin-left: 8px;
 }
 .mat-drawer-head button {

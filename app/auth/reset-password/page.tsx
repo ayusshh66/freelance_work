@@ -102,7 +102,7 @@ export default function ResetPasswordPage() {
           </form>
         )}
         {error && <p role="alert" style={{ color: "#a13423", marginTop: 16 }}>{error}</p>}
-        {message && <p role="status" style={{ color: "#286243", marginTop: 16 }}>{message}</p>}
+        {message && <p role="status" style={{ color: "var(--jb-forest)", marginTop: 16 }}>{message}</p>}
         <p style={{ marginTop: 24 }}><Link href="/account" style={{ textDecoration: "underline" }}>Back to sign in</Link></p>
       </section>
     </div>

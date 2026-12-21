@@ -8,12 +8,19 @@
 @font-face{font-family:Jost;src:url("/fonts/jost.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root {
-    --cream: #f5ebdd;
-    --sage: #A3B18A;
-    --forest: #344E41;
-    --ivory: #F7E5CD;
-    --ink: #291D18;
-    --line: rgba(52, 78, 65, .17);
+    --jb-forest: #29483B;
+    --jb-emerald: #1C352B;
+    --jb-cream: #F3E7CE;
+    --jb-ivory: #FAF7EF;
+    --jb-gold: #BCA16A;
+    --jb-sage: #A4B09A;
+    --jb-charcoal: #303B31;
+    --cream: var(--jb-cream);
+    --sage: var(--jb-sage);
+    --forest: var(--jb-forest);
+    --ivory: var(--jb-ivory);
+    --ink: var(--jb-charcoal);
+    --line: rgba(41, 72, 59, .17);
     --display: "Cormorant Garamond", Georgia, serif;
     --sans: "Jost", Arial, sans-serif
 }
@@ -109,7 +116,7 @@ h3 {
 }
 
 .muted {
-    color: #705b4d
+    color: #495F51
 }
 
 .text-link {
@@ -151,7 +158,7 @@ h3 {
 }
 
 .button-dark:hover {
-    background: #203d31
+    background: var(--jb-emerald)
 }
 
 .button-cream {
@@ -679,7 +686,7 @@ h3 {
 
 .form-stack input:disabled {
     color: #7b8b7f;
-    background: rgba(163, 177, 138, .16)
+    background: rgba(164, 176, 154, .16)
 }
 
 .form-stack button {
@@ -793,7 +800,7 @@ h3 {
 .order-card {
     padding: 25px;
     border: 1px solid var(--line);
-    background: #fbf9f1
+    background: var(--jb-ivory)
 }
 
 .order-card-head {
@@ -1014,7 +1021,7 @@ h3 {
 .product-gallery-main {
     width: 100%;
     aspect-ratio: 4/4.6;
-    background: rgba(52, 78, 65, .08);
+    background: rgba(41, 72, 59, .08);
     overflow: hidden
 }
 
@@ -1160,7 +1167,7 @@ h3 {
 .admin-editor,
 .admin-empty {
     border: 1px solid var(--line);
-    background: #fbf9f2
+    background: var(--jb-ivory)
 }
 
 .admin-list-panel {
@@ -1560,7 +1567,7 @@ h3 {
     display: block;
     background: transparent;
     border: 0;
-    color: #344E41;
+    color: var(--jb-forest);
     text-decoration: underline;
     text-underline-offset: 4px;
     padding: 0;

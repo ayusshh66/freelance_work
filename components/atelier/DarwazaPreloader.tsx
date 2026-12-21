@@ -22,12 +22,12 @@ export interface DarwazaPalette {
   ink: string;
 }
 const pal: Pal = {
-  wall: "#69313a",
-  frame: "#b18b5d",
-  plaster: "#f5ebdd",
-  door: "#521f29",
-  brass: "#dbb36b",
-  ink: "#fff0d1",
+  wall: "#344E41",
+  frame: "#BCA16A",
+  plaster: "#F3E7CE",
+  door: "#1C352B",
+  brass: "#D6B777",
+  ink: "#FAF7EF",
 };
 import {useSite} from '../Site'
 
@@ -896,7 +896,7 @@ function Leaf({ id, pal, side }: { id: string; pal: Pal; side: number }) {
 function Ring({ id, pal, r }: { id: string; pal: Pal; r: number }) {
   return (
     <g>
-      <circle cx="1.5" cy="2.2" r={r} fill="none" stroke="rgba(60,16,24,.3)" strokeWidth="4.4" />
+      <circle cx="1.5" cy="2.2" r={r} fill="none" stroke="rgba(9,30,22,.3)" strokeWidth="4.4" />
       <circle r={r} fill="none" stroke={"url(#" + id + "gold)"} strokeWidth="4.2" />
       <circle r={r - 1.9} fill="none" stroke={dwzShade(pal.brass, -0.4)} strokeWidth=".8" opacity={0.7} />
       <path
