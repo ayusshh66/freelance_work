@@ -39,7 +39,10 @@ export function ProductGallery({ product }: { product: Product }) {
           <CandleImage
             key={chosen.src}
             src={chosen.src}
-            alt={`${product.name} — photo ${active + 1}`}
+            alt={
+              product.specs?.[active === 0 ? "Cover alt" : "Photo " + (active - 1) + " alt"] ||
+              `${product.name} — photo ${active + 1}`
+            }
             sizes="(max-width: 850px) 100vw, 50vw"
             priority={active === 0}
           />

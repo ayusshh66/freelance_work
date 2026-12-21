@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 import Link from "next/link";
 import { X, Minus, Plus, Trash2, ArrowRight } from "lucide-react";
-import { formatPrice, getVariant } from "@/lib/catalog";
+import { availablePack, formatPrice, getVariant } from "@/lib/catalog";
 import { useCart, useProducts } from "./Providers";
 import { ProductPhoto } from "./ProductPhoto";
 import { Brocade, Emblem } from "./atelier/Ornaments";
@@ -18,7 +18,7 @@ export function CartItems({ close }: { close?: () => void }) {
     <div className="cart-items">
       {lines.map((line) => {
         const product = products.find((p) => p.id === line.id);
-        if (!product || !product.variants.some((v) => v.id === line.variantId))
+        if (!product || !product.variants.some((v) => v.id === line.variantId && availablePack(v)))
           return (
             <div className="cart-item" key={`${line.id}-${line.variantId}`}>
               <div className="cart-item-copy">

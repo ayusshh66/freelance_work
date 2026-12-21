@@ -29,8 +29,8 @@ const pal: Pal = {
   brass: "#dbb36b",
   ink: "#fff0d1",
 };
-const title = "House of JankiBallabh";
-const letters = Array.from(title.toUpperCase());
+import {useSite} from '../Site'
+
 const displayWeight = 600;
 const displayFamily = "Cinzel, Georgia, serif";
 const cue = "Enter the world of glow";
@@ -951,7 +951,7 @@ function sketchPaths() {
 
 const SKETCH = sketchPaths();
 
-const fontSize = dwzTitleSize(letters.length);
+
 let visited = false;
 
 type Playback = { hold: () => void; release: () => void };
@@ -993,6 +993,10 @@ export default function DarwazaPreloader({ hold, release }: Playback) {
 }
 
 function Doorway({ dismiss, hold, release }: Playback & { dismiss: () => void }) {
+  const {site}=useSite()
+  const title=site.store
+  const letters=React.useMemo(()=>Array.from(title.toUpperCase()),[title])
+  const fontSize=dwzTitleSize(letters.length)
   const dialog = useModal();
   const pinRef = React.useRef<HTMLDivElement>(null);
   const enter = React.useRef<() => void>(() => {});
@@ -1041,7 +1045,7 @@ function Doorway({ dismiss, hold, release }: Playback & { dismiss: () => void })
     return () => {
       alive = false;
     };
-  }, []);
+  }, [letters,fontSize]);
   React.useLayoutEffect(() => {
     const gate = gateRef.current,
       pin = pinRef.current;
@@ -1327,7 +1331,7 @@ function Doorway({ dismiss, hold, release }: Playback & { dismiss: () => void })
                 </div>
                 {/* The mark above the doorway. */}
                 <div className="dwz-logo" style={{ left: 380, top: 4, width: 240, height: 136 }}>
-                  <Image src="/brand-logo.png" width={120} height={120} alt="" priority />
+                  <Image src={site.logo||"/brand-logo.png"} unoptimized={!!site.logo} width={120} height={120} alt="" priority />
                 </div>
               </div>
             </div>

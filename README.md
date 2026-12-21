@@ -1,4 +1,8 @@
-# House of JankiBallabh — Next.js with Supabase Product Admin
+# House of JankiBallabh
+
+**Current installation and administration** — follow [STORE_SETUP.md](STORE_SETUP.md) for the new store studio. It supersedes the original setup and test notes below. Running the old grants or bootstrap files after the new migration can reopen direct writes.
+
+## Historical notes for the original storefront
 
 This is a working source-code update for the existing Next.js starter. The product catalog is **no longer defined in `lib/catalog.ts`**. It is fetched from the Supabase `products` table. Admins manage it at `/admin`; customers see published listings at `/shop`.
 

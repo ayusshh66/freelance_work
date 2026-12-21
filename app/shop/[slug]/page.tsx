@@ -1,10 +1,12 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { track } from "@/lib/events";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
-import { formatPrice, getVariant, type Product } from "@/lib/catalog";
+import { specFields } from "@/lib/store";
+import { availablePack, formatPrice, getVariant, type Product } from "@/lib/catalog";
 import { useCart, useProducts } from "@/components/Providers";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductGrid } from "@/components/ProductCard";
@@ -12,13 +14,16 @@ import { availability } from "@/lib/discovery";
 import { useBag } from "@/components/Bag";
 import { SectionHead, Flourish } from "@/components/atelier/Ornaments";
 function ProductDetails({ product }: { product: Product }) {
+  useEffect(() => {
+    track("view", product.id);
+  }, [product.id]);
   const { add } = useCart();
   const { products } = useProducts();
-  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [variantId, setVariantId] = useState(getVariant(product).id);
   const [quantity, setQuantity] = useState(1);
   const openBag = useBag();
   const selectedVariant = getVariant(product, variantId);
-  const isSoldOut = product.availability === "sold_out";
+  const isSoldOut = product.availability === "sold_out" || !availablePack(selectedVariant);
   const related = products.filter((p) => p.id !== product.id).slice(0, 4);
   return (
     <>
@@ -33,9 +38,26 @@ function ProductDetails({ product }: { product: Product }) {
           <p className="eyebrow muted">{product.category}</p>
           <h1>{product.name}</h1>
           <Flourish />
-          <p className="product-price-large">{formatPrice(selectedVariant.price)}</p>
+          <p className="product-price-large">
+            {selectedVariant.original && <del>{formatPrice(selectedVariant.original)} </del>}
+            {formatPrice(selectedVariant.price)}
+          </p>
           <p className="product-description">{product.description}</p>
           <div className="product-facts">
+            {specFields.slice(3).map((k) =>
+              product.specs?.[k] ? (
+                <p key={k}>
+                  <span>{k}</span>
+                  {product.specs[k]}
+                </p>
+              ) : null,
+            )}
+            {selectedVariant.pack && (
+              <p>
+                <span>Units per pack</span>
+                {selectedVariant.pack}
+              </p>
+            )}
             <p>
               <span>Fragrance / Type</span>
               {product.notes}
@@ -51,6 +73,7 @@ function ProductDetails({ product }: { product: Product }) {
               {product.variants.map((variant) => (
                 <button
                   key={variant.id}
+                  disabled={!availablePack(variant)}
                   type="button"
                   className={selectedVariant.id === variant.id ? "selected" : ""}
                   aria-pressed={selectedVariant.id === variant.id}
@@ -58,7 +81,10 @@ function ProductDetails({ product }: { product: Product }) {
                     setVariantId(variant.id);
                   }}
                 >
-                  <span>{variant.label}</span>
+                  <span>
+                    {variant.label}
+                    {!availablePack(variant) && " · Unavailable"}
+                  </span>
                   <strong>{formatPrice(variant.price)}</strong>
                 </button>
               ))}

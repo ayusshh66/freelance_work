@@ -7,7 +7,16 @@ export const availability: Record<Availability, string> = {
   in_stock: "In stock",
 };
 export function productMatches(p: Product, query: string) {
-  return [p.name, p.category, p.notes, p.description, ...p.variants.map((v) => v.label)]
+  return [
+    p.name,
+    p.category,
+    p.notes,
+    p.description,
+    p.specs?.Tags,
+    p.specs?.SKU,
+    p.specs?.["Short description"],
+    ...p.variants.map((v) => v.label),
+  ]
     .join(" ")
     .toLowerCase()
     .includes(query.trim().toLowerCase());

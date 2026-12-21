@@ -5,6 +5,8 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { Brocade, Damask, Mandala, Emblem, Flourish } from "./atelier/Ornaments";
 
+import { Consent } from "./Consent";
+import { useSite } from "./Site";
 const seed = 7;
 const columns = [
   {
@@ -31,6 +33,7 @@ const columns = [
   },
 ];
 export function Footer() {
+  const { site } = useSite();
   const ref = useRef<HTMLElement>(null);
   const path = usePathname();
   useLayoutEffect(() => {
@@ -62,12 +65,31 @@ export function Footer() {
       <Mandala seed={seed + 40} className="mat-footer-mandala" fill={false} strokeWidth={0.5} />
       <div className="mat-footer-brand">
         <Emblem size={56} />
-        <p className="mat-footer-name">House of JankiBallabh</p>
-        <p className="mat-footer-tag">Slow living · Thoughtful gifting</p>
+        <p className="mat-footer-name">{site.store}</p>
+        <p className="mat-footer-tag">{site.footer}</p>
         <Flourish className="mat-footer-flourish" seed={13} />
       </div>
       <div className="mat-footer-in">
         <div className="mat-footer-cols">
+          {(site.contact || site.shipping || site.policies || site.social || site.whatsapp) && (
+            <div>
+              <p>{site.contact}</p>
+              {site.social && <a href={site.social}>Social</a>}
+              {site.whatsapp && <a href={"https://wa.me/" + site.whatsapp}>WhatsApp</a>}
+              {site.shipping && (
+                <details>
+                  <summary>Shipping</summary>
+                  {site.shipping}
+                </details>
+              )}
+              {site.policies && (
+                <details>
+                  <summary>Policies</summary>
+                  {site.policies}
+                </details>
+              )}
+            </div>
+          )}
           {columns.map(({ title, links }) => (
             <div key={title}>
               <p>{title}</p>
@@ -81,8 +103,11 @@ export function Footer() {
         </div>
       </div>
       <div className="mat-footer-bottom">
-        <span>© {new Date().getFullYear()} House of JankiBallabh</span>
-        <span>Made for the moments that glow</span>
+        <span>
+          © {new Date().getFullYear()} {site.store}
+        </span>
+        <Consent />
+        <span>{site.copyright}</span>
       </div>
     </footer>
   );

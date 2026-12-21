@@ -10,6 +10,8 @@ export default function ResetPasswordPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
+  const [factor,setFactor]=useState('');
+  const [code,setCode]=useState('');
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -40,7 +42,7 @@ export default function ResetPasswordPage() {
       captchaToken: captchaToken || undefined,
     });
     setBusy(false); setCaptchaToken(""); setCaptchaKey((v) => v + 1);
-    if (resetError) setError(resetError.message);
+    if (resetError) setError('Unable to request a reset right now. Please retry later.');
     else setMessage("If this email has an account, a password reset message will arrive shortly. Check your inbox and spam folder.");
   }
 
@@ -50,7 +52,11 @@ export default function ResetPasswordPage() {
     const { error: verifyError } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
     setBusy(false);
     if (verifyError) setError(verifyError.message + ". Please request a new reset email.");
-    else { setVerified(true); setTokenHash(""); }
+    else {
+ const factors=await supabase.auth.mfa.listFactors()
+ if(factors.error){setError('Please retry verification with a new link.');return}
+ setFactor(factors.data.totp[0]?.id||'')
+ setVerified(true); setTokenHash(""); }
   }
 
   async function changePassword(e: FormEvent<HTMLFormElement>) {
@@ -59,6 +65,11 @@ export default function ResetPasswordPage() {
     if (password.length < 10) { setError("Use at least 10 characters."); return; }
     if (password !== repeatPassword) { setError("The passwords do not match."); return; }
     setBusy(true); setError("");
+    if(factor){
+      const result=await supabase.auth.mfa.challengeAndVerify({factorId:factor,code})
+      if(result.error){setBusy(false);setError("Check your authenticator code.");return}
+      setFactor("")
+    }
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (!updateError) await supabase.auth.signOut({ scope: "global" });
     setBusy(false);
@@ -84,6 +95,7 @@ export default function ResetPasswordPage() {
         )}
         {verified && !done && (
           <form onSubmit={changePassword} className="form-stack">
+            {factor&&<label>Authenticator code<input autoComplete='one-time-code' value={code} required onChange={e=>setCode(e.target.value)} inputMode='numeric' maxLength={6}/></label>}
             <label>New password<input type="password" autoComplete="new-password" minLength={10} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
             <label>Confirm new password<input type="password" autoComplete="new-password" minLength={10} required value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} /></label>
             <button type="submit" className="button button-dark" disabled={busy}>{busy ? "Updating..." : "Update password"}</button>

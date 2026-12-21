@@ -7,6 +7,8 @@ import { categoriesFor, productMatches, hasUnscented } from "@/lib/discovery";
 import { ProductGrid } from "@/components/ProductCard";
 import { Damask, Flourish, Mandala } from "@/components/atelier/Ornaments";
 
+import { useSite } from "@/components/Site";
+import { CandleImage } from "@/components/ProductPhoto";
 function Collection() {
   const params = useSearchParams();
   return (
@@ -20,13 +22,20 @@ function Collection() {
 function ShopContent({ query, initialCategory }: { query: string; initialCategory: string }) {
   const { products, loading, error, refreshProducts } = useProducts();
   const [category, setCategory] = useState(initialCategory);
+  const { collections } = useSite();
+  const params = useSearchParams();
+  const [group, choose] = useState(params.get("collection") || "");
+  const current = collections.find((c) => c.id === group);
   const categories = ["All candles", ...categoriesFor(products)];
   const [search, setSearch] = useState(query);
   const [sort, setSort] = useState("featured");
   const filtered = useMemo(() => {
     const result = products.filter((p) => {
       return (
-        (category === "All candles" || category === p.category || (category === "Unscented" && hasUnscented(p))) &&
+        (category === "All candles" ||
+          category === p.category ||
+          (category === "Unscented" && hasUnscented(p))) &&
+        (!current || current.members.includes(p.id)) &&
         productMatches(p, search)
       );
     });
@@ -34,7 +43,7 @@ function ShopContent({ query, initialCategory }: { query: string; initialCategor
     if (sort === "high") return [...result].sort((a, b) => b.price - a.price);
     if (sort === "name") return [...result].sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [category, search, sort, products]);
+  }, [category, search, sort, products, current]);
   if (loading) return <div className="page-loading">Loading candles...</div>;
   if (error)
     return (
@@ -53,9 +62,25 @@ function ShopContent({ query, initialCategory }: { query: string; initialCategor
         <Mandala seed={13} className="jb-edge right" />
         <p className="eyebrow muted">House of JankiBallabh</p>
         <h1>
-          The <em>Collection</em>
+          {current ? (
+            current.name
+          ) : (
+            <>
+              The <em>Collection</em>
+            </>
+          )}
         </h1>
         <Flourish />
+        {current && (
+          <>
+            <p>{current.description}</p>
+            {current.image && (
+              <div style={{ position: "relative", width: 180, height: 130, margin: "auto" }}>
+                <CandleImage src={current.image} alt={current.name} sizes="180px" />
+              </div>
+            )}
+          </>
+        )}
       </section>
       <div className="shop-toolbar">
         <div className="category-tabs" role="group" aria-label="Product categories">
@@ -71,6 +96,18 @@ function ShopContent({ query, initialCategory }: { query: string; initialCategor
           ))}
         </div>
         <div className="toolbar-controls">
+          {!!collections.length && (
+            <label className="sort-control">
+              <select aria-label="Collections" value={group} onChange={(e) => choose(e.target.value)}>
+                <option value="">All collections</option>
+                {collections.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="shop-search">
             <Search size={17} />
             <input
@@ -109,6 +146,7 @@ function ShopContent({ query, initialCategory }: { query: string; initialCategor
               className="button button-dark"
               onClick={() => {
                 setSearch("");
+                choose("");
                 setCategory("All candles");
               }}
             >

@@ -29,7 +29,7 @@ export function ProductCard({ product: p }: { product: Product }) {
     <article className="mat-product">
       <div className="mat-product-arch">
         <Link href={href} aria-label={"View " + p.name}>
-          <ArchPhoto src={p.image} alt={p.name} />
+          <ArchPhoto src={p.image} alt={p.specs?.["Cover alt"] || p.name} />
         </Link>
         {sold ? (
           <span className="mat-badge">Sold out</span>
@@ -59,7 +59,9 @@ export function ProductCard({ product: p }: { product: Product }) {
       <h3>
         <Link href={href}>{p.name}</Link>
       </h3>
-      {p.notes && <p className="mat-product-note">{p.notes}</p>}
+      {(p.specs?.["Short description"] || p.notes) && (
+        <p className="mat-product-note">{p.specs?.["Short description"] || p.notes}</p>
+      )}
       <p className="mat-product-price">
         {multiple ? "From " : ""}
         {formatPrice(p.price)}

@@ -9,21 +9,8 @@ import { CandleImage } from "../ProductPhoto";
 import { Damask, Emblem, Filigree, Mandala, SectionHead } from "./Ornaments";
 
 const seed = 7;
-const highlights = [
-  {
-    title: "Everyday rituals",
-    blurb: "A small pool of light beside a well-loved book.",
-    cta: "Find a candle",
-    href: "/shop",
-  },
-  {
-    title: "After dusk",
-    blurb: "See how a single flame can change the room.",
-    cta: "Set the mood",
-    href: "/#glow",
-  },
-];
-const plates = [
+import { useSite } from "../Site";
+const fallbackPlates = [
   {
     title: "Everyday Glow",
     tone: "sand",
@@ -52,6 +39,21 @@ const plates = [
 
 export function CandleEdit({ decorate }: { decorate: boolean }) {
   const { products, loading } = useProducts();
+  const { site, collections } = useSite();
+  const highlights = [
+    { title: site.editorial, blurb: site.editorialText, href: site.editorialLink, cta: site.editorialCta },
+    { title: site.evening, blurb: site.eveningText, href: site.eveningLink, cta: site.eveningCta },
+  ];
+  const featured = collections.filter((c) => c.featured);
+  const plates = featured.length
+    ? featured.map((c, i) => ({
+        title: c.name,
+        blurb: c.description,
+        tone: fallbackPlates[i % 4].tone,
+        query: "",
+        collection: c,
+      }))
+    : fallbackPlates.map((p) => ({ ...p, collection: null }));
   const [choice, setChoice] = useState("");
   const available = products.filter((p) => p.availability !== "sold_out");
   const gifting = available.find((p) => p.slug === "echoes-of-sun") ?? available[0];
@@ -72,7 +74,7 @@ export function CandleEdit({ decorate }: { decorate: boolean }) {
         <article className="mat-tile">
           <div className="mat-tile-img">
             <CandleImage
-              src={gifting?.image || "/products/echoes-of-sun/cover.webp"}
+              src={site.giftImage || gifting?.image || "/products/echoes-of-sun/cover.webp"}
               alt={gifting?.name || "A box of candles"}
               sizes="(max-width:1180px) 100vw, 50vw"
             />
@@ -84,10 +86,13 @@ export function CandleEdit({ decorate }: { decorate: boolean }) {
             <i className="is-l" />
             <i className="is-r" />
             <p className="mat-kicker">For someone special</p>
-            <h3>The Gifting Edit</h3>
-            <p className="mat-frame-blurb">For birthdays, celebrations or simply because.</p>
-            <Link className="mat-btn mat-btn-gold" href={gifting ? "/shop/" + gifting.slug : "/shop"}>
-              Explore the gift <ArrowRight size={16} />
+            <h3>{site.gift}</h3>
+            <p className="mat-frame-blurb">{site.giftText}</p>
+            <Link
+              className="mat-btn mat-btn-gold"
+              href={site.giftLink || (gifting ? "/shop/" + gifting.slug : "/shop")}
+            >
+              {site.giftCta} <ArrowRight size={16} />
             </Link>
           </div>
         </article>
@@ -163,7 +168,14 @@ export function CandleEdit({ decorate }: { decorate: boolean }) {
               <Emblem size={34} />
               <h3>{c.title}</h3>
               <p>{c.blurb}</p>
-              {available.some((p) => productMatches(p, c.query)) ? (
+              {c.collection ? (
+                <Link
+                  href={"/shop?collection=" + c.collection.id}
+                  className="mat-btn mat-btn-sm mat-btn-copper"
+                >
+                  Explore
+                </Link>
+              ) : available.some((p) => productMatches(p, c.query)) ? (
                 <Link href={queryUrl(c.query)} className="mat-btn mat-btn-sm mat-btn-copper">
                   {c.query}
                 </Link>

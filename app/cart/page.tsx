@@ -2,10 +2,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { formatPrice, getVariant } from "@/lib/catalog";
+import { track } from "@/lib/events";
+import { availablePack, formatPrice, getVariant } from "@/lib/catalog";
 import { useCart, useAuth, useProducts } from "@/components/Providers";
 import { supabase } from "@/lib/supabase";
-import { makeWhatsAppUrl, whatsappNumber } from "@/lib/whatsapp";
+import { useSite } from "@/components/Site";
+import { verifiedDraft, makeWhatsAppUrl, whatsappNumber as defaultNumber } from "@/lib/whatsapp";
 import { CartItems } from "@/components/Bag";
 import { Flourish, Damask } from "@/components/atelier/Ornaments";
 export default function CartPage() {
@@ -15,10 +17,38 @@ export default function CartPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const { site, managed } = useSite();
+  const whatsappNumber = site.whatsapp || defaultNumber;
+  const [coupon, change] = useState("");
+  const [offer, setOffer] = useState<{ key: string; discount: number; total: number }>();
+  const key = JSON.stringify({ lines, total, coupon });
+  const quote = offer?.key === key ? offer : null;
+  async function request(preview: boolean) {
+    const token = user ? (await supabase?.auth.getSession())?.data.session?.access_token : null;
+    if (user && !token) throw Error("Please sign in again.");
+    const res = await fetch("/api/enquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+      body: JSON.stringify({
+        lines,
+        coupon,
+        preview,
+        expected: quote?.total ?? Math.round(total * 100) / 100,
+      }),
+    });
+    const q = await res.json();
+    if (!res.ok) throw Error(q.error);
+    return q;
+  }
   async function checkout() {
     if (!lines.length || submitting || loading || productsError) return;
     if (
-      lines.some((line) => !products.find((p) => p.id === line.id)?.variants.some((v) => v.id === line.variantId))
+      lines.some(
+        (line) =>
+          !products
+            .find((p) => p.id === line.id)
+            ?.variants.some((v) => v.id === line.variantId && availablePack(v)),
+      )
     ) {
       setError("Your cart contains a removed product or pack. Remove it to continue.");
       return;
@@ -31,10 +61,16 @@ export default function CartPage() {
       setError("Add NEXT_PUBLIC_WHATSAPP_NUMBER to .env.local first.");
       return;
     }
+    track("checkout");
     setSubmitting(true);
     setError("");
     const code = `JB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     try {
+      if (managed) {
+        if (coupon && !quote) throw Error("Apply the code to review your discount first.");
+        window.location.assign(verifiedDraft(await request(false), site.store));
+        return;
+      }
       if (user && supabase) {
         const orderItems = lines.map(({ id, variantId, quantity }) => {
           const product = products.find((item) => item.id === id)!;
@@ -44,7 +80,13 @@ export default function CartPage() {
         });
         const { error: dbError } = await supabase
           .from("orders")
-          .insert({ user_id: user.id, reference: code, items: orderItems, total, status: "awaiting_whatsapp" });
+          .insert({
+            user_id: user.id,
+            reference: code,
+            items: orderItems,
+            total,
+            status: "awaiting_whatsapp",
+          });
         if (dbError) throw new Error(dbError.message);
       }
       // A WhatsApp link starts a message draft; the customer must press Send.
@@ -97,9 +139,45 @@ export default function CartPage() {
               <span>Shipping</span>
               <span>Confirmed on WhatsApp</span>
             </div>
+            {managed && (
+              <>
+                <label>
+                  Coupon code{" "}
+                  <input
+                    className="jb-coupon"
+                    value={coupon}
+                    onChange={(e) => change(e.target.value.toUpperCase().trim())}
+                    maxLength={32}
+                  />
+                </label>{" "}
+                <button
+                  className="text-link"
+                  disabled={submitting || !coupon}
+                  onClick={async () => {
+                    setSubmitting(true);
+                    setError("");
+                    try {
+                      setOffer({ ...(await request(true)), key });
+                    } catch (e) {
+                      setOffer(undefined);
+                      setError(e instanceof Error ? e.message : "Please retry.");
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  }}
+                >
+                  Apply
+                </button>
+                {quote && (
+                  <div className="summary-line">
+                    Discount <strong>−{formatPrice(quote.discount)}</strong>
+                  </div>
+                )}
+              </>
+            )}
             <div className="summary-total">
               <span>Total before shipping</span>
-              <strong>{formatPrice(total)}</strong>
+              <strong>{formatPrice(quote?.total ?? total)}</strong>
             </div>
             <button
               onClick={checkout}
@@ -116,9 +194,11 @@ export default function CartPage() {
               </p>
             )}
             <p className="checkout-note">
-              {user
-                ? "A pending request will be saved in your account. Send the drafted WhatsApp message to complete your enquiry."
-                : "You can enquire without an account. Sign in first if you want the request saved to your order history."}
+              {managed
+                ? "This records a pending enquiry. Send the WhatsApp draft to contact us. Discounts are subject to confirmation."
+                : user
+                  ? "A pending request will be saved in your account. Send the drafted WhatsApp message to complete your enquiry."
+                  : "You can enquire without an account. Sign in first if you want the request saved to your order history."}
             </p>
             {!user && (
               <Link className="text-link" href="/account">

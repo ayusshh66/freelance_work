@@ -13,13 +13,7 @@ import { useAuth, useProducts, useCart } from "./Providers";
 import { useBag } from "./Bag";
 import { useModal } from "./SmoothScroll";
 
-const announcements = [
-  "Thoughtfully crafted candles",
-  "Slow living · Thoughtful gifting",
-  "A little light goes a long way",
-  "Order on WhatsApp",
-];
-const marquee = Array.from({ length: 4 }, () => announcements).flat();
+import { useSite } from "./Site";
 const nav = [
   ["Home", "/"],
   ["Shop", "/shop"],
@@ -108,6 +102,8 @@ function BagButton({ mini = false }: { mini?: boolean }) {
 }
 
 export function Header() {
+  const { site, collections } = useSite();
+  const marquee = Array.from({ length: 4 }, () => site.announcements.split("\n")).flat();
   const path = usePathname();
   const { products } = useProducts();
   const { total } = useCart();
@@ -133,7 +129,8 @@ export function Header() {
       const navbar = el.querySelector(".mat-navbar") as HTMLElement | null;
       const band = el.querySelector(".mat-band") as HTMLElement | null;
       // once the brand band has scrolled away, the nav picks up the wordmark and the bag
-      const stick = () => navbar?.classList.toggle("is-stuck", !!band && band.getBoundingClientRect().bottom <= 1);
+      const stick = () =>
+        navbar?.classList.toggle("is-stuck", !!band && band.getBoundingClientRect().bottom <= 1);
       ScrollTrigger.create({
         trigger: el,
         start: "top top",
@@ -191,7 +188,7 @@ export function Header() {
               ))}
             </div>
           </div>
-          <p className="mat-sr">{announcements.join(". ")}</p>
+          <p className="mat-sr">{site.announcements.split("\n").join(". ")}</p>
           <button className="mat-search" onClick={() => setSearch(true)}>
             Search the collection <Search size={17} />
           </button>
@@ -201,23 +198,35 @@ export function Header() {
         <Damask className="mat-band-damask" />
         <div className="mat-band-in">
           <div className="mat-band-side is-left">
-            <Image src="/brand-logo.png" alt="" width={54} height={54} />
+            <Image
+              src={site.logo || "/brand-logo.png"}
+              unoptimized={!!site.logo}
+              alt=""
+              width={54}
+              height={54}
+            />
             <span>
               Candle Atelier<small>Slow living, thoughtful gifting</small>
             </span>
           </div>
           <Link className="mat-wordmark" href="/" aria-label="House of JankiBallabh home">
-            <small>House of</small>
+            {site.store === "House of JankiBallabh" && <small>House of</small>}
             <span>
-              {"JANKIBALLABH".split("").map((ch, i) => (
-                <span key={i} className="mat-word-ch">
-                  {ch}
-                </span>
-              ))}
+              {(site.store === "House of JankiBallabh" ? "JANKIBALLABH" : site.store.toUpperCase())
+                .split("")
+                .map((ch, i) => (
+                  <span key={i} className="mat-word-ch">
+                    {ch}
+                  </span>
+                ))}
             </span>
           </Link>
           <div className="mat-band-side is-right">
-            <button className="mat-icon-btn mat-only-narrow" aria-label="Search" onClick={() => setSearch(true)}>
+            <button
+              className="mat-icon-btn mat-only-narrow"
+              aria-label="Search"
+              onClick={() => setSearch(true)}
+            >
               <Search size={19} />
             </button>
             <Link href="/account" className="mat-icon-btn" aria-label={user ? "Your account" : "Sign in"}>
@@ -282,6 +291,11 @@ export function Header() {
                   {shop && (
                     <div className="mat-sub">
                       <Rosette size={16} className="mat-sub-rosette" />
+                      {collections.map((c) => (
+                        <Link key={c.id} href={"/shop?collection=" + c.id}>
+                          {c.name}
+                        </Link>
+                      ))}
                       {categories.map((c) => (
                         <Link
                           key={c}
